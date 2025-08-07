@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<?php
+session_start();
+?>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!--=============== FAVICON ===============-->
+  <link rel="shortcut icon" href="assets/img/hiking-solid.svg" type="image/x-icon">
+
+  <!--=============== REMIXICONS ===============-->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.2.0/fonts/remixicon.css" rel="stylesheet">
+
+  <!--=============== CSS ===============-->
+  <link rel="stylesheet" href="assets/css/styles.css">
+
+  <title>Delisha Tours and Safari</title>
+  <style>
+    /* About Us Section */
+    .team-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .team-member {
+      text-align: center;
+      width: 350px;
+    }
+
+    .team-member img {
+      justify-content: center;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #3498db;
+    }
+
+    .team-member p {
+      margin: 6px 0;
+    }
+
+    /*=============== ATTRACTION SLIDER ===============*/
+    .country-slider {
+      position: relative;
+      text-align: center;
+      margin-bottom: 4rem;
+      padding-top: 4rem;
+      scroll-margin-top: 80px;
+      /* Adjust to match your navbar height */
+    }
+
+    .country-heading {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 2rem;
+      color: var(--title-color);
+    }
+
+    /* wrapper that holds all slides (already in your HTML) */
+    .country-slider .slider-track {
+      position: relative;
+    }
+
+    /* one slide */
+    .country-slider .slide-card {
+      display: none;
+      /* hide by default           */
+      width: 100%;
+      max-width: 850px;
+      /* centred fixed width       */
+      margin-inline: auto;
+      text-align: center;
+      border-radius: .75rem;
+      overflow: hidden;
+      background: var(--container-color);
+      animation: fadeIn .35s ease;
+    }
+
+    .country-slider .slide-card.active {
+      /* JS adds this */
+      display: block;
+    }
+
+    /* image + title */
+    .country-slider .slide-card img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+    }
+
+    .country-slider .slide-card h3 {
+      position: center;
+      padding: 1rem 0 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--title-color);
+    }
+
+    /* ---------- dots nav ---------- */
+    .slider-dots {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: 1.3rem;
+    }
+
+    .slider-dots .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .3);
+      cursor: pointer;
+      transition: background .3s;
+    }
+
+    .slider-dots .dot.active {
+      background: white;
+    }
+
+    /* ---------- arrow buttons ---------- */
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .45);
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slider-btn.prev {
+      left: -48px;
+    }
+
+    .slider-btn.next {
+      right: -48px;
+    }
+
+    @media (max-width:420px) {
+      .slider-btn.prev {
+        left: -32px;
+      }
+
+      .slider-btn.next {
+        right: -32px;
+      }
+    }
+
+    /* fade-in keyframes */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .country-slider .country-heading h2 {
+      position: center;
+    }
+
+    /* ====== custom alert ====== */
+    #customAlert {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      /* black backdrop */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity .3s ease;
+    }
+
+    #customAlert.alert-hidden {
+      /* start hidden */
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .alert-box {
+      background: #000;
+      /* popup background */
+      padding: 2rem 2.5rem;
+      max-width: 320px;
+      border-radius: .75rem;
+      text-align: center;
+      color: #fff;
+      /* white text */
+      font-size: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+    }
+
+    .alert-box button {
+      margin-top: 1.5rem;
+      padding: .7rem 1.8rem;
+      border: none;
+      border-radius: .4rem;
+      background: #e50914;
+      /* red button */
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .alert-box button:hover {
+      opacity: .85;
+    }
+
+    /* put this with your other custom-alert CSS */
+    .alert-box p {
+      white-space: pre-line;
+      /* ⬅️  respect \n */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ========== LOGOUT BUTTON ========== -->
+  <?php if (isset($_SESSION['user'])): ?>
+  <div style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+    <form method="POST" action="logout.php">
+      <button type="submit" style="
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      ">
+        <i class="ri-logout-box-r-line" style="margin-right: 5px;"></i>Login
+      </button>
+    </form>
+  </div>
+  <?php endif; ?>
+  <!-- ---------- custom alert markup ---------- -->
+  <div id="customAlert" class="alert-hidden">
+    <div class="alert-box">
+      <p id="alertMessage">Placeholder</p>
+      <button id="alertBtn">OK</button>
+    </div>
+  </div>
+
+  <!--==================== HEADER ====================-->
+  <header class="header" id="header">
+    <nav class="nav container">
+
+      <div class="nav__menu" id="nav-menu">
+        <ul class="nav__list">
+          <li class="nav__item">
+            <a href="#home" class="nav__link active-link">Home</a>
+          </li>
+
+          <li class="nav__item">
+            <a href="#tours" class="nav__link">Bookings</a>
+          </li>
+
+          <li class="nav__item">
+            <a href="#popular" class="nav__link">Popular</a>
+          </li>
+
+          <li class="nav__item">
+            <a href="#destinations" class="nav__link">Destinations</a>
+          </li>
+
+          <li class="nav__item">
+            <a href="#attractions" class="nav__link">Attractions</a>
+          </li>
+
+          <li class="nav__item">
+            <a href="#ratings" class="nav__link">Ratings</a>
+          </li>
+
+          <li class="nav__item">
+            <a href="#aboutus" class="nav__link">About Us</a>
+          </li>
+        </ul>
+
+        <!-- Close Button -->
+        <div class="nav__close" id="nav-close">
+          <i class="ri-close-circle-line"></i>
+        </div>
+      </div>
+
+      <!-- Toggle Button-->
+      <div class="nav__toggle" id="nav-toggle">
+        <i class="ri-menu-2-fill"></i>
+      </div>
+    </nav>
+  </header>
+
+  <!--==================== MAIN ====================-->
+  <main class="main">
+    <!--==================== HOME ====================-->
+    <section class="home section" id="home">
+      <div class="home__slideshow">
+        <div class="home__bg bg-light" style="background-image: url('assets/img/safari1.jpg');"></div>
+        <div class="home__bg bg-light" style="background-image: url('assets/img/safari2.jpg');"></div>
+        <div class="home__bg bg-light" style="background-image: url('assets/img/safari4.jpg');"></div>
+
+        <!-- Add dots -->
+        <div class="home__dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="home__shadow"></div>
+      <div class="home__container container grid">
+        <div class="home__data">
+          <h1 class="home__title">
+            Delisha Tours and Safari
+          </h1>
+
+          <p class="home__description">
+            Experience The Breathtaking Beauty of The Pearl of Africa
+          </p>
+
+          <a href="#destinations" class="button">
+            View Popular Destinations
+            <i class="ri-arrow-right-line"></i>
+          </a>
+
+          <a href="#tours" class="button-transparent">
+            Book a Trip
+            <i class="ri-arrow-right-line"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!--==================== FORM SECTION ====================-->
+    <!-- =========  BOOK A TOUR SECTION  ========= -->
+    <section class="form section" id="tours">
+      <div class="form__container container">
+        <h2 class="section__title">Book Your Dream Trip</h2>
+
+        <form id="bookingForm" method="post" novalidate class="form__content" autocomplete="off">
+          <!-- Full Name -->
+          <div class="form__group">
+            <label for="full_name" class="form__label">Full Name</label>
+            <input type="text" id="full_name" name="full_name" class="form__input" required>
+          </div>
+
+          <!-- Email -->
+          <div class="form__group">
+            <label for="email" class="form__label">Email</label>
+            <input type="email" id="email" name="email" placeholder="e.g.,******@***.***" class="form__input" required>
+          </div>
+
+          <!-- Contact -->
+          <div class="form__group">
+            <label for="contact" class="form__label">Contact Number</label>
+            <input type="tel" id="contact" name="contact" placeholder="e.g., +256*********" class="form__input"
+              required>
+          </div>
+
+          <!-- Destination -->
+          <div class="form__group">
+            <label for="destination" class="form__label">Destination</label>
+            <input type="text" id="destination" name="destination" class="form__input" required>
+          </div>
+
+          <!-- Duration (free-text) -->
+          <div class="form__group">
+            <label for="duration" class="form__label">Duration</label>
+            <input type="text" id="duration" name="duration" placeholder="e.g., 5 Days" class="form__input" required>
+          </div>
+
+          <!-- Optional description -->
+          <div class="form__group">
+            <label for="description" class="form__label">Additional Notes (optional)</label>
+            <textarea id="description" name="description" rows="4" class="form__input"></textarea>
+          </div>
+
+          <button type="submit" class="button">
+            <i class="ri-search-eye-line"></i> Submit Request
+          </button>
+        </form>
+      </div>
+    </section>
+    <script>
+      /* ─────────────────────────────────────────────────────────────
+         SIMPLE MODAL BUILDER  (creates one overlay and re-uses it)
+      ────────────────────────────────────────────────────────────────*/
+      function buildModal() {
+        let overlay = document.getElementById('customModal');
+        if (overlay) return overlay;                         // already created
+
+        /* outer overlay */
+        overlay = document.createElement('div');
+        overlay.id = 'customModal';
+        Object.assign(overlay.style, {
+          position: 'fixed', inset: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'rgba(0,0,0,.85)',
+          zIndex: 9999, opacity: 0, pointerEvents: 'none',
+          transition: 'opacity .3s ease'
+        });
+
+        /* inner box */
+        const box = document.createElement('div');
+        Object.assign(box.style, {
+          background: '#000', color: '#fff',
+          padding: '2rem 2.3rem', maxWidth: '320px',
+          borderRadius: '.75rem', textAlign: 'center',
+          fontSize: '1rem', boxShadow: '0 8px 24px rgba(0,0,0,.3)'
+        });
+        const msg = document.createElement('p'); box.appendChild(msg);
+        const btns = document.createElement('div');     // container for buttons
+        btns.className = 'btn-wrap';
+        btns.style.marginTop = '1.5rem';
+        box.appendChild(btns);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+        return overlay;
+      }
+
+      /* generic modal: type = 'alert' or 'confirm' ---------------- */
+      function showModal(type, message) {
+        return new Promise(resolve => {
+          const ovr = buildModal();
+          const box = ovr.firstElementChild;
+          const msgP = box.querySelector('p');
+          const btnCt = box.querySelector('.btn-wrap');
+
+          msgP.textContent = message;
+          btnCt.innerHTML = '';                    // wipe old buttons
+
+          const makeBtn = (txt, bg) => {
+            const b = document.createElement('button');
+            b.textContent = txt;
+            Object.assign(b.style, {
+              background: bg, color: '#fff', border: 'none',
+              padding: '.7rem 1.8rem', borderRadius: '.4rem',
+              fontWeight: 600, cursor: 'pointer', margin: '.2rem .4rem'
+            });
+            return b;
+          };
+
+          if (type === 'alert') {                  // OK only
+            const ok = makeBtn('OK', '#e50914');
+            ok.onclick = () => { hide(); resolve(true); };
+            btnCt.appendChild(ok);
+          } else {                                 // Yes / No
+            const yes = makeBtn('Yes', '#28a745');
+            const no = makeBtn('No', '#e50914');
+            yes.onclick = () => { hide(); resolve(true); };
+            no.onclick = () => { hide(); resolve(false); };
+            btnCt.append(yes, no);
+          }
+
+          function hide() {
+            ovr.style.opacity = '0';
+            ovr.style.pointerEvents = 'none';
+          }
+
+          /* reveal */
+          ovr.style.opacity = '1';
+          ovr.style.pointerEvents = 'auto';
+        });
+      }
+
+      const showAlert = (msg, redirect = null) =>
+        showModal('alert', msg).then(() => {
+          if (redirect) window.location.href = redirect;
+        });
+
+      const showConfirm = msg => showModal('confirm', msg);
+
+
+      /* ─────────────────────────────────────────────────────────────
+         BOOKING FORM HANDLER  (replaces old confirm/alert)
+      ────────────────────────────────────────────────────────────────*/
+      document.getElementById('bookingForm').addEventListener('submit', async e => {
+        e.preventDefault();
+
+        /* collect form data */
+        const form = e.target;
+        const data = new FormData(form);
+        const dest = data.get('destination');
+        const duration = data.get('duration');
+
+        /* custom confirmation */
+        const ok = await showConfirm(
+          `Confirm your booking?\n \nDestination: ${dest}\n \nDuration: ${duration}`
+        );
+        if (!ok) return;               // user cancelled
+
+        /* POST to server */
+        try {
+          const res = await fetch('booking_submit.php', {
+            method: 'POST',
+            body: data,
+            credentials: 'same-origin'
+          });
+
+          if ((await res.text()).trim() === 'OK') {
+            await showAlert(
+              'Booking successful! You will be contacted by our team within two working days.',
+              'index.html'          // redirect target
+            );
+          } else {
+            await showAlert('Something went wrong. Please try again.');
+          }
+        } catch (err) {
+          console.error(err);
+          await showAlert('Network error. Please try again.');
+        }
+      });
+    </script>
+    <!--==================== POPULAR ====================-->
+    <section class="popular section" id="popular">
+      <h1 class="section__title">
+        Popular Tour Packages
+      </h1>
+
+      <div class="popular__container container grid">
+        <article class="popular__card">
+          <div class="popular__image">
+            <img src="assets/img/gorilla.jpg" alt="pupular image" class="popular__img">
+            <div class="popular__shadow"></div>
+            <span class="popular__best-seller">Best Seller</span>
+          </div>
+
+          <div class="popular__details-wrapper">
+            <h2 class="popular__title">Gorilla Trekking</h2>
+
+            <div class="popular__ratings">
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <span>4.0/5(60 reviews)</span>
+            </div>
+
+            <div class="popular__location">
+              <i class="ri-map-pin-line"></i>
+              <span>Bwindi Impenetrable Forest, Uganada</span>
+            </div>
+          </div>
+
+        </article>
+
+        <article class="popular__card">
+          <div class="popular__image">
+            <img src="assets/img/migration.jpg" alt="popular image" class="popular__img">
+            <div class="popular__shadow"></div>
+            <span class="popular__best-seller">Popular</span>
+          </div>
+
+          <div class="popular__details-wrapper">
+            <h2 class="popular__title">Great Migration Safari</h2>
+
+            <div class="popular__ratings">
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <span>5.0/5(50 reviews)</span>
+            </div>
+
+            <div class="popular__location">
+              <i class="ri-map-pin-line"></i>
+              <span>Serengeti & Masai Mara</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="popular__card">
+          <div class="popular__image">
+            <img src="assets/img/bunyonyi.jpg" alt="pupular image" class="popular__img">
+            <div class="popular__shadow"></div>
+
+          </div>
+
+          <div class="popular__details-wrapper">
+            <h2 class="popular__title">Lake Bunyonyi Experience</h2>
+
+            <div class="popular__ratings">
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-fill"></i>
+              <i class="ri-star-half-fill"></i>
+              <span>4.5/5(80 reviews)</span>
+            </div>
+
+            <div class="popular__location">
+              <i class="ri-map-pin-line"></i>
+              <span>Bwindi Impenetrable Park</span>
+            </div>
+          </div>
+      </div>
+      </article>
+
+
+      <div class="popular__view-all-wrapper">
+        <a href="#destinations" class="popular__view-all-button"><button type="submit" class="button">View Destinations
+            <i class="ri-arrow-right-line"></i></button></a>
+      </div>
+    </section>
+    <!--  DESTINATIONS  -->
+    <section class="destinations section" id="destinations">
+      <div class="destination__description">
+        <h1 class="section__title">Top East African Destinations</h1>
+        <p>Explore breathtaking wildlife havens & cultural landmarks across East Africa.</p>
+      </div>
+
+      <div class="home__cards grid">
+        <!-- UG  -->
+        <article class="home__card">
+          <img src="assets/img/uganda.jpg" alt="Uganda" class="home__card-img" />
+          <div class="home__card-content">
+            <h3 class="home__card-title">Uganda</h3>
+            <p class="home__card-tours">7 Tours Available</p>
+            <a href="#slider-uganda" class="home__card-button" data-country="uganda">
+              Explore Destination <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+          <div class="home__card-shadow"></div>
+        </article>
+
+        <!-- Repeat for the other three — just change data-country  -->
+        <article class="home__card">
+          <img src="assets/img/giraffe.webp" alt="Kenya" class="home__card-img" />
+          <div class="home__card-content">
+            <h3 class="home__card-title">Kenya</h3>
+            <p class="home__card-tours">6 Tours Available</p>
+            <a href="#slider-kenya" class="home__card-button" data-country="kenya">
+              Explore Destination <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+          <div class="home__card-shadow"></div>
+        </article>
+
+        <!-- Tanzania -->
+        <article class="home__card">
+          <img src="assets/img/sunset.webp" alt="Tanzania" class="home__card-img" />
+          <div class="home__card-content">
+            <h3 class="home__card-title">Tanzania</h3>
+            <p class="home__card-tours">5 Tours Available</p>
+            <a href="#slider-tanzania" class="home__card-button" data-country="tanzania">
+              Explore Destination <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+          <div class="home__card-shadow"></div>
+        </article>
+
+        <!-- Rwanda -->
+        <article class="home__card">
+          <img src="assets/img/rwanda.jpg" alt="Rwanda" class="home__card-img" />
+          <div class="home__card-content">
+            <h3 class="home__card-title">Rwanda</h3>
+            <p class="home__card-tours">4 Tours Available</p>
+            <a href="#slider-rwanda" class="home__card-button" data-country="rwanda">
+              Explore Destination <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+          <div class="home__card-shadow"></div>
+        </article>
+      </div>
+    </section>
+    <!--  ATTRACTIONS  -->
+    <section class="attractions section" id="attractions">
+      <h1 class="section__title">Top Attractions</h1>
+
+      <!-- ========== UG ========== -->
+      <div class="country-slider" id="slider-uganda">
+        <h2 class="country-heading">Ugandan Attractions</h2>
+        <div class="slider-track">
+          <article class="slide-card">
+            <img src="assets/img/bwindi.webp" alt="Bwindi NP" />
+            <h3>Bwindi Impenetrable NP</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/victoria.jpg" alt="Bwindi NP" />
+            <h3>Lake Victoria</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/queen.jpg" alt="Bwindi NP" />
+            <h3>Queen Elizabeth National Park</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/kidepo.jpg" alt="Murchison Falls" />
+            <h3>Kidepo Valley National Park</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/murch.jpg" alt="Murchison Falls" />
+            <h3>Murchison Falls NP</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/rwenzori.jpg" alt="Sipi Falls" />
+            <h3>Rwenzori Mountains</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/sipi.jpg" alt="Sipi Falls" />
+            <h3>Sipi Falls</h3>
+          </article>
+        </div>
+      </div>
+
+      <!-- ========== KE ========== -->
+      <div class="country-slider" id="slider-kenya">
+        <h2 class="country-heading">Kenyan Attractions</h2>
+        <div class="slider-track">
+          <article class="slide-card">
+            <img src="assets/img/amboseli.jpg" alt="Masai Mara" />
+            <h3>Amboseli National Park</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/masai.jpg" alt="Masai Mara" />
+            <h3>Masai Mara National Reserve</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/tsavo.jpg" alt="Masai Mara" />
+            <h3>Tsavo National Park<h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/mtkenya.jpg" alt="Masai Mara" />
+            <h3>Mount Kenya National Park</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/diani.jpg" alt="Masai Mara" />
+            <h3>Diani Beach<h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/naivasha.jpg" alt="Masai Mara" />
+            <h3>Lake Naivasha</h3>
+          </article>
+        </div>
+      </div>
+
+      <!-- ========== TZ ========== -->
+      <div class="country-slider" id="slider-tanzania">
+        <h2 class="country-heading">Tanzanian Attractions</h2>
+        <div class="slider-track">
+          <article class="slide-card">
+            <img src="assets/img/pemba.jpg" alt="Pemba" />
+            <h3>Pemba Island</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/ngorongoro.jpg" alt="Serengeti" />
+            <h3>Ngorongoro Conservation Area</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/serengeti.jpg" alt="Serengeti" />
+            <h3>Serengeti NP</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/zanzibar.jpg" alt="Serengeti" />
+            <h3>Zanzibar</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/kilmanjaro.jpg" alt="Serengeti" />
+            <h3>Mount Kilimanjaro</h3>
+          </article>
+        </div>
+      </div>
+
+      <!-- ========== RW ========== -->
+      <div class="country-slider" id="slider-rwanda">
+        <h2 class="country-heading" style="position: center;">Rwandan Attractions</h2>
+        <div class="slider-track">
+          <article class="slide-card">
+            <img src="assets/img/volcanoes.jpg" alt="Volcanoes NP" />
+            <h3>Volcanoes NP</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/nyungwe.jpg" alt="Volcanoes NP" />
+            <h3>Nyungwe Forest National Park</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/king.jpg" alt="Volcanoes NP" />
+            <h3>King's Palace Museum (Nyanza)</h3>
+          </article>
+          <article class="slide-card">
+            <img src="assets/img/kivu.jpg" alt="Volcanoes NP" />
+            <h3>Lake Kivu</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!--==================== RATINGS ====================-->
+    <section class="ratings section" id="ratings">
+      <div class="ratings__container container">
+
+        <!-- Section heading -->
+        <div class="ratings__header">
+          <h2 class="section__title">What Our Travelers Say</h2>
+          <p class="ratings__subtitle">
+            Read about the unforgettable experiences of our guests during their African adventures.
+          </p>
+        </div>
+
+        <!-- Testimonial cards (slider) -->
+        <div class="ratings__slider">
+          <div class="ratings__card active">
+            <div class="ratings__image">
+              <img src="assets/img/profile2.webp" alt="User profile" class="ratings__img">
+            </div>
+            <div class="ratings__stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i
+                class="ri-star-fill"></i><i class="ri-star-half-fill"></i>
+            </div>
+            <p class="ratings__quote">
+              “Traveling with this agency was the best decision I made. The views, the service, the people — absolutely
+              incredible.”
+            </p>
+            <div class="ratings__info">
+              <span class="ratings__name">Musasizi Grace</span>
+              <span class="ratings__location">Kampala, Uganda</span>
+            </div>
+          </div>
+
+          <div class="ratings__card">
+            <div class="ratings__image">
+              <img src="assets/img/profile-man.avif" alt="User profile" class="ratings__img">
+            </div>
+            <div class="ratings__stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i
+                class="ri-star-fill"></i><i class="ri-star-fill"></i>
+            </div>
+            <p class="ratings__quote">
+              “Unmatched scenery and well-organized tours. I felt safe, inspired, and thrilled. 10/10!”
+            </p>
+            <div class="ratings__info">
+              <span class="ratings__name">Agumenamukama Godfrey</span>
+              <span class="ratings__location">Mbarara, Uganda</span>
+            </div>
+          </div>
+
+          <div class="ratings__card">
+            <div class="ratings__image">
+              <img src="assets/img/profile.avif" alt="User profile" class="ratings__img">
+            </div>
+            <div class="ratings__stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i
+                class="ri-star-fill"></i><i class="ri-star-fill"></i>
+            </div>
+            <p class="ratings__quote">
+              “The gorilla trek was once-in-a-lifetime. Thank you for making it possible!”
+            </p>
+            <div class="ratings__info">
+              <span class="ratings__name">Mugisha Joy</span>
+              <span class="ratings__location">Kisoro, Uganda</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dots -->
+        <div class="ratings__dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+
+      </div>
+    </section>
+
+
+
+
+    <!--==================== NEWSLETTER ====================-->
+    <section class="newsletter section" id="newsletter">
+      <img src="assets/img/elephant-safari.webp" alt="Newsletter background" class="newsletter__bg-img">
+
+      <div class="newsletter__content container">
+        <h2 class="section__title">Stay Updated On African Adventures</h2>
+        <p class="newsletter__description">
+          Join our newsletter and be the first to hear about breathtaking destinations, special offers, and
+          unforgettable experiences.
+        </p>
+
+        <form class="newsletter__form">
+          <input type="email" placeholder="Enter your email" class="newsletter__input" required>
+          <button type="submit" class="newsletter__button">Subscribe Now</button>
+        </form>
+
+        <p class="newsletter__note">
+          We respect your privacy and will never share information
+        </p>
+      </div>
+    </section>
+
+    <!--==================== ABOUT-US ====================-->
+    <section class="aboutus section" id="aboutus">
+      <div id="about-us" class="section">
+        <h2 style="text-align:center;">About Delisha Tours and Safari</h2>
+        <p style="max-width:1000px; margin: auto;">
+          Delisha Tours and Safari is a premier travel company committed to offering breathtaking travel experiences
+          across Uganda and East Africa. We strive to connect visitors with our diverse wildlife, culture, and natural
+          beauty through personalized and professional safari experiences.
+        </p>
+
+        <h3 style="text-align:center;margin-top:40px;">Meet the Team</h3>
+        <div class="team-container">
+          <div class="team-member">
+            <p><strong>Name:</strong> Herbert Niwebyoona</p>
+            <p><strong>Email:</strong> herbertniwebyona@gmail.com</p>
+            <p><strong>Contact:</strong> +256 789 872 221</p>
+          </div>
+
+          <div class="team-member">
+            <p><strong>Name:</strong> Muhaitse Joan</p>
+            <p><strong>Email:</strong> muhaitse@gmail.com</p>
+            <p><strong>Contact:</strong> +256 755 141 995</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!--==================== FOOTER ====================-->
+  <footer class="footer">
+    <div class="footer__container container grid">
+      <div class="footer__content grid">
+        <div>
+          <a href="#" class="footer__logo">
+            Delisha<span class="footer__logo-highlight">ToursandSafari</span>
+          </a>
+
+          <p class="footer__description">
+            Delisha Tours and Safari delivers unforgettable journeys across<br>
+            Uganda and East Africa, showcasing spectacular wildlife,<br>
+            vibrant cultures, and stunning landscapes. Through tailored<br>
+            itineraries, expert guides, and professional service,<br>
+            the company connects travelers with the region’s<br>
+            natural beauty and heritage, creating personalized,<br>
+            meaningful, and awe-inspiring<br>
+            safari experiences that last a lifetime.
+          </p>
+
+          <!-- ✅ Socials now directly under description -->
+          <div class="footer__social">
+            <a href="#" target="_blank" class="footer__social-link"><i class="ri-facebook-circle-fill"></i></a>
+            <a href="#" target="_blank" class="footer__social-link"><i class="ri-instagram-fill"></i></a>
+            <a href="#" target="_blank" class="footer__social-link"><i class="ri-twitter-line"></i></a>
+            <a href="#" target="_blank" class="footer__social-link"><i class="ri-youtube-fill"></i></a>
+          </div>
+        </div>
+
+        <div class="footer__data grid">
+          <!-- ✅ Renamed: Quick Links -->
+          <div>
+            <h3 class="footer__title">Quick Links</h3>
+            <ul class="footer__links">
+              <li><a href="#home" class="footer__link">Home</a></li>
+              <li><a href="#tours" class="footer__link">Bookings</a></li>
+              <li><a href="#popular" class="footer__link">Popular</a></li>
+              <li><a href="#destinations" class="footer__link">Destinations</a></li>
+              <li><a href="#attractions" class="footer__link">Attractions</a></li>
+              <li><a href="#ratings" class="footer__link">Ratings</a></li>
+              <li><a href="#aboutus" class="footer__link">About Us</a></li>
+            </ul>
+          </div>
+
+          <!-- ✅ Renamed: Destinations -->
+          <div>
+            <h3 class="footer__title">Destinations</h3>
+            <ul class="footer__links">
+              <li><a href="#destinations" class="footer__link">Uganda</a></li>
+              <li><a href="#destinations" class="footer__link">Kenya</a></li>
+              <li><a href="#destinations" class="footer__link">Tanzania</a></li>
+              <li><a href="#destinations" class="footer__link">Rwanda</a></li>
+            </ul>
+          </div>
+
+          <!-- ✅ New: Contact Info with icons -->
+          <div>
+            <h3 class="footer__title">Contact</h3>
+            <ul class="footer__links">
+              <li><i class="ri-map-pin-line"></i> Mbarara, Uganda</li>
+              <li><i class="ri-phone-line"></i> Contacts: +256789872221/ +256755141995</li>
+              <li><i class="ri-mail-line"></i> herbertniwebyona@gmail.com/muhaitse@gmail.com</li>
+              <li><i class="ri-time-line"></i> Mon–Fri 9AM–6PM EAT</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer__group">
+        <span class="footer__copy">
+          &#169; 2025 Delisha<span class="footer__logo-highlight">ToursandSafari</span>. All rights reserved
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!--========== SCROLL UP ==========-->
+  <a href="#" class="scrollup" id="scroll-up">
+    <i class="ri-skip-up-line"></i>
+  </a>
+
+  <!--=============== SCROLLREVEAL ===============-->
+  <script src="assets/js/scrollreveal.min.js"></script>
+
+  <!--=============== MAIN JS ===============-->
+  <script src="assets/js/main.js"></script>
+
+
+</body>
+
+</html>
